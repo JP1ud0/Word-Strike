@@ -39,6 +39,9 @@ const votingList = document.getElementById("voting-list");
 const finishVotingButton = document.getElementById("finish-voting-btn");
 const votingMessage = document.getElementById("voting-message");
 
+const themeReel = document.getElementById("theme-reel");
+
+
 // =====================================
 // ESTADO LOCAL
 // =====================================
@@ -57,6 +60,8 @@ let ultimaRonda = null;
 
 let intervaloTemporizador = null;
 let finTemporizador = null;
+
+let ultimaRondaConTema = null;
 
 // =====================================
 // GUARDADO AUTOMÁTICO DE PALABRA
@@ -404,18 +409,34 @@ finishVotingButton.addEventListener("click", async () => {
 // TEMA Y FASE
 // =====================================
 
-function actualizarTema(data) {
-    themeName.textContent = data.theme || "Sin tema";
+function actualizarTema(tema) {
+    themeReel.innerHTML = "";
 
-    if (data.phase === "writing") {
-        gameStatus.textContent = "Los jugadores están escribiendo...";
-    } else if (data.phase === "voting") {
-        gameStatus.textContent = "¡Todas las palabras están listas!";
-    } else if (data.phase === "confirming") {
-        gameStatus.textContent = "Esperando confirmación de los jugadores...";
-    } else if (data.phase === "completed") {
-        gameStatus.textContent = "Ronda completada.";
-    }
+    const temasAnimacion = [
+        "Animales",
+        "Países",
+        "Comida",
+        "Deportes",
+        "Películas",
+        "Profesiones",
+        "Ciudades",
+        tema
+    ];
+
+    temasAnimacion.forEach(nombre => {
+        const item = document.createElement("div");
+        item.className = "theme-item";
+        item.textContent = nombre;
+        themeReel.appendChild(item);
+    });
+
+    themeReel.style.transition = "none";
+    themeReel.style.transform = "translateY(0)";
+
+    requestAnimationFrame(() => {
+        themeReel.style.transition = "transform 3s cubic-bezier(0.15, 0.8, 0.25, 1)";
+        themeReel.style.transform = `translateY(-${(temasAnimacion.length - 1) * 90}px)`;
+    });
 }
 
 // =====================================
@@ -569,7 +590,10 @@ if (!data) return;
 
         actualizarMarcador(data.players);
         actualizarJugadores(data.players);
-        actualizarTema(data);
+        if (ultimaRondaConTema !== data.round_id) {
+            ultimaRondaConTema = data.round_id;
+            actualizarTema(data.theme || "Sin tema");
+        }
         actualizarMiEstado(data);
         actualizarPalabras(data);
         actualizarVotacion(data);
