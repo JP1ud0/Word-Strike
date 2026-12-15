@@ -200,6 +200,13 @@ function actualizarPalabras(data) {
         const content = document.createElement("p");
         content.textContent = word.content;
 
+        const receivedVotes = data.votes.find(
+            vote => vote.target_id === word.player_id
+        );
+
+        const votesText = document.createElement("span");
+        votesText.textContent = `Votos recibidos: ${receivedVotes?.votes ?? 0}`;
+
         const xContainer = document.createElement("label");
         xContainer.className = "word-x";
 
@@ -222,6 +229,7 @@ function actualizarPalabras(data) {
 
         card.appendChild(playerName);
         card.appendChild(content);
+        card.appendChild(votesText);
         card.appendChild(xContainer);
 
         wordsList.appendChild(card);
