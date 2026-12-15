@@ -413,14 +413,31 @@ function actualizarTema(tema) {
     themeReel.innerHTML = "";
 
     const temasAnimacion = [
-        "Animales",
-        "Países",
-        "Comida",
-        "Deportes",
-        "Películas",
-        "Profesiones",
-        "Ciudades",
-        tema
+        "🐶 Animales",
+        "🌍 Países",
+        "🍕 Comida",
+        "⚽ Deportes",
+        "🎬 Películas",
+        "👨‍🔧 Profesiones",
+        "🏙️ Ciudades",
+
+        "🐶 Animales",
+        "🌍 Países",
+        "🍕 Comida",
+        "⚽ Deportes",
+        "🎬 Películas",
+        "👨‍🔧 Profesiones",
+        "🏙️ Ciudades",
+
+        "🐶 Animales",
+        "🌍 Países",
+        "🍕 Comida",
+        "⚽ Deportes",
+        "🎬 Películas",
+        "👨‍🔧 Profesiones",
+        "🏙️ Ciudades",
+
+        `🎯 ${tema}`
     ];
 
     temasAnimacion.forEach(nombre => {
@@ -434,7 +451,7 @@ function actualizarTema(tema) {
     themeReel.style.transform = "translateY(0)";
 
     requestAnimationFrame(() => {
-        themeReel.style.transition = "transform 3s cubic-bezier(0.15, 0.8, 0.25, 1)";
+        themeReel.style.transition = "transform 6s cubic-bezier(0.15, 0.8, 0.25, 1)";
         themeReel.style.transform = `translateY(-${(temasAnimacion.length - 1) * 90}px)`;
     });
 }
