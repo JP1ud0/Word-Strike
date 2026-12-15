@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,11 +9,51 @@
 </head>
 <body>
 
-    <main>
-        <h1>WORD ROOM</h1>
-        <p>Un juego de palabras con amigos.</p>
+    <main class="container">
+
+        <header>
+            <h1>WORD ROOM</h1>
+            <p>Un juego de palabras con amigos.</p>
+        </header>
+
+        <section id="menu">
+            <h2>¿Cómo quieres jugar?</h2>
+
+            <div class="form-group">
+                <label for="player-name">Tu nombre</label>
+                <input
+                    type="text"
+                    id="player-name"
+                    placeholder="Escribe tu nombre"
+                    maxlength="20"
+                    autocomplete="off"
+                >
+            </div>
+
+            <button id="create-room-btn">
+                Crear sala
+            </button>
+        </section>
+
+        <section id="room-panel" class="hidden">
+            <h2>Sala creada</h2>
+
+            <p>Comparte este código con tus amigos:</p>
+
+            <div id="room-code">------</div>
+
+            <button id="copy-code-btn" class="secondary-btn">
+                Copiar código
+            </button>
+
+            <p id="room-message"></p>
+        </section>
+
+        <p id="error-message" class="error"></p>
+
     </main>
 
     <script type="module" src="js/main.js"></script>
+
 </body>
 </html>
