@@ -11,34 +11,22 @@ const codeInput = document.getElementById("room-code-input");
 const createButton = document.getElementById("create-room-btn");
 const joinButton = document.getElementById("join-room-btn");
 
-const menu = document.getElementById("menu");
-const roomPanel = document.getElementById("room-panel");
-
-const roomCode = document.getElementById("room-code");
-const copyButton = document.getElementById("copy-code-btn");
-
 const errorMessage = document.getElementById("error-message");
-const roomMessage = document.getElementById("room-message");
 
 
 // =====================================
-// MOSTRAR SALA
+// REDIRIGIR A LA SALA
 // =====================================
 
-function showRoom(data) {
+function goToRoom(data) {
 
-    // Guardar identidad temporal del jugador
     sessionStorage.setItem("player_id", data.player_id);
     sessionStorage.setItem("player_token", data.token);
     sessionStorage.setItem("room_id", data.room_id);
     sessionStorage.setItem("room_code", data.code);
 
-    // Mostrar código
-    roomCode.textContent = data.code;
+    window.location.href = "pages/sala.html";
 
-    // Cambiar pantalla
-    menu.classList.add("hidden");
-    roomPanel.classList.remove("hidden");
 }
 
 
@@ -73,7 +61,7 @@ createButton.addEventListener("click", async () => {
             throw error;
         }
 
-        showRoom(data);
+        goToRoom(data);
 
     } catch (error) {
 
@@ -130,7 +118,7 @@ joinButton.addEventListener("click", async () => {
             throw error;
         }
 
-        showRoom(data);
+        goToRoom(data);
 
     } catch (error) {
 
@@ -143,29 +131,6 @@ joinButton.addEventListener("click", async () => {
 
         joinButton.disabled = false;
         joinButton.textContent = "Unirse a una sala";
-
-    }
-
-});
-
-
-// =====================================
-// COPIAR CÓDIGO
-// =====================================
-
-copyButton.addEventListener("click", async () => {
-
-    const code = sessionStorage.getItem("room_code");
-
-    try {
-
-        await navigator.clipboard.writeText(code);
-
-        roomMessage.textContent = "¡Código copiado!";
-
-    } catch (error) {
-
-        roomMessage.textContent = "No se pudo copiar el código.";
 
     }
 

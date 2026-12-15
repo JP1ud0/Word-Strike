@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sala de espera - Word Room</title>
+
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/sala.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>WORD ROOM</h1>
+            <p>Un juego de palabras con amigos.</p>
+        </header>
+
+        <section id="room-panel">
+
+            <h2>Sala de espera</h2>
+
+            <p>Comparte este código con tus amigos:</p>
+
+            <div id="room-code">------</div>
+
+            <button id="copy-code-btn" class="secondary-btn">
+                Copiar código
+            </button>
+
+            <div class="players-section">
+
+                <h3>
+                    Jugadores
+                    <span id="player-count">(0/8)</span>
+                </h3>
+
+                <div id="players-list">
+                    <!-- Los jugadores aparecerán aquí -->
+                </div>
+
+            </div>
+
+            <p id="room-status">
+                Esperando jugadores...
+            </p>
+
+            <p id="room-message"></p>
+
+        </section>
+
+        <p id="error-message" class="error"></p>
+
+    </main>
+
+    <script type="module" src="../js/sala.js"></script>
+
+</body>
+</html>

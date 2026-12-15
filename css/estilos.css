@@ -21,10 +21,6 @@ body {
     text-align: center;
 }
 
-header {
-    margin-bottom: 50px;
-}
-
 h1 {
     font-size: 3rem;
     letter-spacing: 8px;
@@ -33,36 +29,6 @@ h1 {
 header p {
     color: #999999;
     margin-top: 12px;
-}
-
-h2 {
-    margin-bottom: 25px;
-}
-
-.form-group {
-    text-align: left;
-    margin-bottom: 20px;
-}
-
-label {
-    display: block;
-    margin-bottom: 8px;
-    color: #cccccc;
-}
-
-input {
-    width: 100%;
-    padding: 14px;
-    background: #252525;
-    border: 1px solid #444444;
-    border-radius: 6px;
-    color: white;
-    font-size: 1rem;
-    outline: none;
-}
-
-input:focus {
-    border-color: #8b75ff;
 }
 
 button {
@@ -95,52 +61,7 @@ button:disabled {
     background: #444444;
 }
 
-.hidden {
-    display: none;
-}
-
-#room-code {
-    font-size: 2.5rem;
-    font-weight: bold;
-    letter-spacing: 8px;
-    margin: 25px 0;
-    color: #a997ff;
-}
-
-#room-panel p {
-    color: #aaaaaa;
-}
-
-#error-message {
+.error {
     color: #ff6b6b;
     margin-top: 20px;
-}
-
-#room-message {
-    margin-top: 15px;
-    font-size: 0.9rem;
-}
-
-.separator {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin: 25px 0;
-    color: #777777;
-}
-
-.separator::before,
-.separator::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: #444444;
-}
-
-.secondary-btn {
-    background: #333333;
-}
-
-.secondary-btn:hover {
-    background: #444444;
 }
