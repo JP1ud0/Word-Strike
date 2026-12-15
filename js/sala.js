@@ -42,6 +42,7 @@ let settingsLoaded = false;
 let isSavingSettings = false;
 let settingsSaveTimeout = null;
 
+let confettiShown = false;
 
 // =====================================
 // COMPROBAR SESIÓN
@@ -178,6 +179,16 @@ async function refreshRoom() {
             gameResult.textContent = winner
                 ? `¡${winner.name} ha ganado la partida!`
                 : "¡La partida ha terminado!";
+
+            if (winner && !confettiShown) {
+                confettiShown = true;
+
+                confetti({
+                    particleCount: 150,
+                    spread: 100,
+                    origin: { y: 0.6 }
+                });
+            }
         } else {
             gameResult.textContent = "La partida ha terminado sin ganador.";
         }
