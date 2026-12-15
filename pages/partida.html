@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Partida - Word Room</title>
+
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/partida.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>WORD ROOM</h1>
+            <p>Un juego de palabras con amigos.</p>
+        </header>
+
+        <section id="game-panel">
+
+            <h2>La partida</h2>
+
+            <p id="game-room-code">
+                Sala: ------
+            </p>
+
+            <div id="word-section">
+
+                <h3>Tu palabra</h3>
+
+                <div class="form-group">
+                    <input
+                        type="text"
+                        id="word-input"
+                        placeholder="Escribe una palabra"
+                        maxlength="100"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <button id="save-word-btn">
+                    Guardar palabra
+                </button>
+
+                <p id="word-message"></p>
+
+            </div>
+
+            <div id="ready-section" class="hidden">
+
+                <p id="saved-word-message">
+                    Tu palabra está guardada.
+                </p>
+
+                <button id="ready-btn">
+                    Estoy preparado
+                </button>
+
+            </div>
+
+            <div id="game-status">
+                Esperando a los jugadores...
+            </div>
+
+            <div id="revealed-words" class="hidden">
+                <h3>Las palabras</h3>
+
+                <div id="words-list">
+                    <!-- Aquí aparecerán las palabras reveladas -->
+                </div>
+            </div>
+
+        </section>
+
+        <p id="error-message" class="error"></p>
+
+    </main>
+
+    <script type="module" src="../js/partida.js"></script>
+
+</body>
+</html>
