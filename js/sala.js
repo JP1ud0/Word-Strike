@@ -154,6 +154,9 @@ if (data.status === "playing") {
 
     if (data.status === "finished") {
         isHost = data.host_player_id === playerId;
+        console.log("Anfitrión:", isHost);
+        console.log("Estado del número:", maxRepetitionsInput.disabled);
+        console.log("Estado del checkbox:", allowRepeatedThemesInput.disabled);
 
         restartGameButton.classList.toggle("hidden", !isHost);
 
