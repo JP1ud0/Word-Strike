@@ -9,6 +9,9 @@ h2 {
     margin-bottom: 25px;
 }
 
+.hidden {
+    display: none;
+}
 
 /* CÓDIGO DE SALA */
 
@@ -73,4 +76,95 @@ h2 {
 
 #room-status {
     margin-top: 20px;
+}
+
+/* =====================================
+   CONFIGURACIÓN DE LA PARTIDA
+===================================== */
+
+#game-settings {
+    margin-top: 25px;
+    padding: 20px;
+    background: #1c1c2b;
+    border: 1px solid #35354a;
+    border-radius: 12px;
+}
+
+#game-settings h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #ffffff;
+}
+
+.setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.setting-item:last-of-type {
+    margin-bottom: 0;
+}
+
+.setting-item label {
+    color: #d0d0dc;
+}
+
+#max-repetitions {
+    width: 75px;
+    padding: 8px;
+    background: #29293b;
+    color: white;
+    border: 1px solid #494963;
+    border-radius: 6px;
+    text-align: center;
+}
+
+#allow-repeated-themes {
+    width: 18px;
+    height: 18px;
+    accent-color: #8b75ff;
+    cursor: pointer;
+}
+
+#game-settings input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#settings-message {
+    margin-bottom: 0;
+    color: #a9a9bd;
+    font-size: 0.9rem;
+}
+
+/* =====================================
+   RESULTADO DE LA PARTIDA
+===================================== */
+
+#game-result {
+    margin: 20px 0;
+    padding: 18px;
+    background: #25243b;
+    border: 1px solid #7161c5;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: bold;
+    text-align: center;
+    animation: result-appear 0.35s ease-out;
+}
+
+@keyframes result-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
