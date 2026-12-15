@@ -29,6 +29,7 @@ const gameStatus = document.getElementById("game-status");
 const wordInput = document.getElementById("word-input");
 const readyButton = document.getElementById("ready-btn");
 const wordMessage = document.getElementById("word-message");
+const wordTimer = document.getElementById("word-timer");
 
 const revealedWords = document.getElementById("revealed-words");
 const wordsList = document.getElementById("words-list");
@@ -53,6 +54,10 @@ let miVotacionTerminada = false;
 let enviandoVoto = false;
 
 let ultimaRonda = null;
+
+let intervaloTemporizador = null;
+let finTemporizador = null;
+
 // =====================================
 // GUARDADO AUTOMÁTICO DE PALABRA
 // =====================================
@@ -420,6 +425,9 @@ function actualizarTema(data) {
 function actualizarMiEstado(data) {
     if (data.phase !== "writing") {
         clearTimeout(temporizadorGuardado);
+        clearInterval(intervaloTemporizador);
+        intervaloTemporizador = null;
+
         wordInput.disabled = true;
         readyButton.disabled = true;
         readyButton.textContent = "Ronda cerrada";
@@ -429,10 +437,24 @@ function actualizarMiEstado(data) {
     const yo = data.players.find(player => player.id === playerId);
 
     if (!yo || !yo.active_in_round) {
+        clearInterval(intervaloTemporizador);
+        intervaloTemporizador = null;
+
         wordInput.disabled = true;
         readyButton.disabled = true;
         readyButton.textContent = "No participas";
         return;
+    }
+
+    // Detectar una ronda nueva
+    if (ultimaRonda !== data.round_id) {
+        ultimaRonda = data.round_id;
+
+        ultimaPalabraGuardada = "";
+        wordInput.value = "";
+        clearTimeout(temporizadorGuardado);
+
+        iniciarTemporizador();
     }
 
     const estabaLista = miPalabraLista;
@@ -450,6 +472,33 @@ function actualizarMiEstado(data) {
     wordMessage.textContent = miPalabraLista
         ? "Tu palabra está confirmada."
         : "";
+}
+
+function iniciarTemporizador() {
+    clearInterval(intervaloTemporizador);
+
+    finTemporizador = Date.now() + 20000;
+
+    function actualizarTemporizador() {
+        const restante = Math.max(
+            0,
+            Math.ceil((finTemporizador - Date.now()) / 1000)
+        );
+
+        wordTimer.textContent = restante;
+
+        if (restante <= 0) {
+            clearInterval(intervaloTemporizador);
+            intervaloTemporizador = null;
+        }
+    }
+
+    actualizarTemporizador();
+
+    intervaloTemporizador = setInterval(
+        actualizarTemporizador,
+        250
+    );
 }
 
 // =====================================
