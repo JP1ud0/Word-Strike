@@ -200,13 +200,6 @@ function actualizarPalabras(data) {
         const content = document.createElement("p");
         content.textContent = word.content;
 
-        const receivedVotes = data.votes.find(
-            vote => vote.target_id === word.player_id
-        );
-
-        const votesText = document.createElement("span");
-        votesText.textContent = `Votos recibidos: ${receivedVotes?.votes ?? 0}`;
-
         const xContainer = document.createElement("label");
         xContainer.className = "word-x";
 
@@ -229,7 +222,6 @@ function actualizarPalabras(data) {
 
         card.appendChild(playerName);
         card.appendChild(content);
-        card.appendChild(votesText);
         card.appendChild(xContainer);
 
         wordsList.appendChild(card);
@@ -296,7 +288,7 @@ function actualizarVotacion(data) {
     miVotacionTerminada = yo.ready_to_vote;
 
     data.players
-        .filter(player => player.active_in_round && player.id !== playerId)
+        .filter(player => player.active_in_round)
         .forEach(player => {
             const voteInfo = data.votes.find(
                 vote => vote.target_id === player.id
@@ -315,7 +307,7 @@ function actualizarVotacion(data) {
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
             checkbox.checked = hasVoted;
-            checkbox.disabled = miVotacionTerminada;
+            checkbox.disabled = miVotacionTerminada || player.id === playerId;
 
             const xText = document.createElement("span");
             xText.textContent = `X (${voteInfo?.votes ?? 0}/${voteInfo?.required_votes ?? 0})`;
