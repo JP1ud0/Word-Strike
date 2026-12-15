@@ -451,7 +451,12 @@ function actualizarTema(tema) {
     themeReel.style.transform = "translateY(0)";
 
     requestAnimationFrame(() => {
-        themeReel.style.transition = "transform 6s cubic-bezier(0.15, 0.8, 0.25, 1)";
+        themeReel.style.transition = "transform 7s cubic-bezier(0.15, 0.8, 0.25, 1)";
+
+        themeReel.addEventListener("transitionend", () => {
+            iniciarTemporizador();
+        }, { once: true });
+
         themeReel.style.transform = `translateY(-${(temasAnimacion.length - 1) * 90}px)`;
     });
 }
@@ -492,7 +497,6 @@ function actualizarMiEstado(data) {
         wordInput.value = "";
         clearTimeout(temporizadorGuardado);
 
-        iniciarTemporizador();
     }
 
     const estabaLista = miPalabraLista;
