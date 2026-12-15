@@ -160,8 +160,8 @@ if (data.status === "playing") {
         updatePlayersList(data.players);
 
         startGameButton.classList.add("hidden");
-        maxRepetitionsInput.disabled = true;
-        allowRepeatedThemesInput.disabled = true;
+        maxRepetitionsInput.disabled = !isHost;
+        allowRepeatedThemesInput.disabled = !isHost;
 
         gameResult.classList.remove("hidden");
 
