@@ -1,5 +1,5 @@
 
-import { supabase, notifyLeaveRoom } from "./supabase.js";
+import { supabase } from "./supabase.js";
 
 // =====================================
 // ELEMENTOS HTML
@@ -42,7 +42,6 @@ let settingsLoaded = false;
 let isSavingSettings = false;
 let settingsSaveTimeout = null;
 
-let entrandoEnPartida = false;
 
 // =====================================
 // COMPROBAR SESIÓN
@@ -150,11 +149,9 @@ async function refreshRoom() {
         const data = await getRoomState();
     
     if (data.status === "playing") {
-        entrandoEnPartida = true;
         window.location.href = "./partida.html";
         return;
     }
-
     if (data.status === "finished") {
         isHost = data.host_player_id === playerId;
         console.log("Anfitrión:", isHost);
@@ -382,17 +379,4 @@ restartGameButton.addEventListener("click", async () => {
         restartGameButton.disabled = false;
         restartGameButton.textContent = "Jugar otra vez";
     }
-});
-
-// =====================================
-// AVISAR AL ABANDONAR LA SALA
-// =====================================
-
-window.addEventListener("pagehide", () => {
-    if (entrandoEnPartida) return;
-
-    notifyLeaveRoom(roomId, playerId, playerToken)
-        .catch(error => {
-            console.error("No se pudo notificar la salida:", error);
-        });
 });
