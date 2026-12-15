@@ -479,20 +479,38 @@ function iniciarTemporizador() {
 
     finTemporizador = Date.now() + 20000;
 
-    function actualizarTemporizador() {
-        const restante = Math.max(
-            0,
-            Math.ceil((finTemporizador - Date.now()) / 1000)
-        );
+        function actualizarTemporizador() {
+            const restante = Math.max(
+                0,
+                Math.ceil((finTemporizador - Date.now()) / 1000)
+            );
 
-        wordTimer.textContent = restante;
+            const porcentaje = (restante / 20) * 100;
 
-        if (restante <= 0) {
-            clearInterval(intervaloTemporizador);
-            intervaloTemporizador = null;
+            let color;
+
+            if (restante > 10) {
+                color = "#2ecc71";
+            } else if (restante > 5) {
+                color = "#f39c12";
+            } else {
+                color = "#e74c3c";
+            }
+
+            wordTimer.textContent = restante;
+
+            const timerBar = document.getElementById("timer-bar");
+
+            timerBar.style.width = `${porcentaje}%`;
+            timerBar.style.backgroundColor = color;
+
+            wordTimer.style.color = color;
+
+            if (restante <= 0) {
+                clearInterval(intervaloTemporizador);
+                intervaloTemporizador = null;
+            }
         }
-    }
-
     actualizarTemporizador();
 
     intervaloTemporizador = setInterval(
