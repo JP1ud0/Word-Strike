@@ -45,8 +45,70 @@ const votingMessage = document.getElementById("voting-message");
 let miPalabraLista = false;
 let enviandoPalabra = false
 
+let temporizadorGuardado = null;
+let guardadoEnCurso = false;
+let ultimaPalabraGuardada = "";
+
 let miVotacionTerminada = false;
 let enviandoVoto = false;
+
+let ultimaRonda = null;
+// =====================================
+// GUARDADO AUTOMÁTICO DE PALABRA
+// =====================================
+
+function programarGuardado() {
+    clearTimeout(temporizadorGuardado);
+
+    if (
+        miPalabraLista ||
+        wordInput.disabled ||
+        enviandoPalabra
+    ) return;
+
+    temporizadorGuardado = setTimeout(async () => {
+        const content = wordInput.value.trim();
+
+        if (!content || content === ultimaPalabraGuardada) return;
+        if (enviandoPalabra || guardadoEnCurso) return;
+
+        guardadoEnCurso = true;
+
+        try {
+            const { error } = await supabase.rpc("submit_word", {
+                p_room_id: roomId,
+                p_player_id: playerId,
+                p_token: playerToken,
+                p_content: content
+            });
+
+            if (error) throw error;
+
+            ultimaPalabraGuardada = content;
+
+        } catch (error) {
+            console.error("Error al guardar el borrador:", error);
+        } finally {
+            guardadoEnCurso = false;
+
+            const palabraActual = wordInput.value.trim();
+
+            if (
+                !miPalabraLista &&
+                !wordInput.disabled &&
+                !enviandoPalabra &&
+                palabraActual !== "" &&
+                palabraActual !== ultimaPalabraGuardada
+            ) {
+                programarGuardado();
+            }
+        }
+    }, 500);
+}
+
+wordInput.addEventListener("input", () => {
+    programarGuardado();
+});
 
 // =====================================
 // MARCADOR
@@ -204,6 +266,14 @@ function actualizarVotacion(data) {
 
     const yo = data.players.find(player => player.id === playerId);
 
+    // Detectar una ronda nueva
+    if (ultimaRonda !== data.round_id) {
+        ultimaRonda = data.round_id;
+        ultimaPalabraGuardada = "";
+        wordInput.value = "";
+        clearTimeout(temporizadorGuardado);
+    }
+
     if (!yo || !yo.active_in_round) {
         votingMessage.textContent = "No participas en esta votación.";
         finishVotingButton.disabled = true;
@@ -349,6 +419,7 @@ function actualizarTema(data) {
 
 function actualizarMiEstado(data) {
     if (data.phase !== "writing") {
+        clearTimeout(temporizadorGuardado);
         wordInput.disabled = true;
         readyButton.disabled = true;
         readyButton.textContent = "Ronda cerrada";
@@ -364,7 +435,13 @@ function actualizarMiEstado(data) {
         return;
     }
 
+    const estabaLista = miPalabraLista;
     miPalabraLista = yo.ready_to_write;
+
+    if (estabaLista && !miPalabraLista) {
+        ultimaPalabraGuardada = "";
+        wordInput.value = "";
+    }
 
     wordInput.disabled = miPalabraLista;
     readyButton.disabled = false;
@@ -449,11 +526,18 @@ readyButton.addEventListener("click", async () => {
 
     try {
         if (!miPalabraLista) {
+            clearTimeout(temporizadorGuardado);
+
             const content = wordInput.value.trim();
 
             if (!content) {
                 wordMessage.textContent = "Escribe una palabra primero.";
                 return;
+            }
+
+            // Esperar a que termine cualquier guardado automático
+            while (guardadoEnCurso) {
+                await new Promise(resolve => setTimeout(resolve, 50));
             }
 
             const { error: wordError } = await supabase.rpc(
@@ -467,6 +551,8 @@ readyButton.addEventListener("click", async () => {
             );
 
             if (wordError) throw wordError;
+
+            ultimaPalabraGuardada = content;
         }
 
         const { data, error } = await supabase.rpc(
@@ -498,7 +584,8 @@ readyButton.addEventListener("click", async () => {
 
     } catch (error) {
         console.error("Error al confirmar palabra:", error);
-        wordMessage.textContent = error.message || "No se pudo completar la operación.";
+        wordMessage.textContent =
+            error.message || "No se pudo completar la operación.";
     } finally {
         enviandoPalabra = false;
         readyButton.disabled = false;
