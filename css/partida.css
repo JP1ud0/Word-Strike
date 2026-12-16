@@ -389,18 +389,17 @@
     gap: 8px;
     flex-wrap: nowrap;
     white-space: nowrap;
-    min-width: 0;
-}
-
-.word-content-container p {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
+    width: max-content;
+    max-width: none;
 }
 
 .word-content-container p {
     margin: 0;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    width: max-content;
+    max-width: none;
 }
 
 .word-search-btn {
