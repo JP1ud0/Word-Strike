@@ -496,6 +496,9 @@ function actualizarTema(tema, data) {
     rerollButton.disabled = true;
     rerollMessage.textContent = "Esperando a que termine la ruleta...";
 
+    clearInterval(intervaloTemporizador);
+    intervaloTemporizador = null;
+
     wordTimer.textContent = data.write_time_seconds;
     wordTimer.style.color = "#2ecc71";
 
