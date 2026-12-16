@@ -21,6 +21,7 @@ const restartGameButton = document.getElementById("restart-game-btn");
 const maxRepetitionsInput = document.getElementById("max-repetitions");
 const allowRepeatedThemesInput = document.getElementById("allow-repeated-themes");
 const settingsMessage = document.getElementById("settings-message");
+const writeTimeInput = document.getElementById("write-time");
 
 const gameResult = document.getElementById("game-result");
 
@@ -124,11 +125,13 @@ function updateSettings(data) {
     if (!isHost || !settingsLoaded) {
         maxRepetitionsInput.value = data.max_repetitions;
         allowRepeatedThemesInput.checked = data.allow_repeated_themes;
+        writeTimeInput.value = data.write_time_seconds;
         settingsLoaded = true;
     }
 
     maxRepetitionsInput.disabled = !isHost;
     allowRepeatedThemesInput.disabled = !isHost;
+    writeTimeInput.disabled = !isHost;
 
     settingsMessage.textContent = isHost
         ? "Puedes configurar las reglas de la partida."
@@ -166,6 +169,7 @@ async function refreshRoom() {
         startGameButton.classList.add("hidden");
         maxRepetitionsInput.disabled = !isHost;
         allowRepeatedThemesInput.disabled = !isHost;
+        writeTimeInput.disabled = !isHost;
 
         gameResult.classList.remove("hidden");
 
@@ -242,6 +246,7 @@ async function saveRoomSettings() {
 
     const maxRepetitions = Number(maxRepetitionsInput.value);
     const allowRepeatedThemes = allowRepeatedThemesInput.checked;
+    const writeTimeSeconds = Number(writeTimeInput.value);
 
     if (
         !Number.isInteger(maxRepetitions) ||
@@ -263,7 +268,8 @@ async function saveRoomSettings() {
                 p_player_id: playerId,
                 p_token: playerToken,
                 p_max_repetitions: maxRepetitions,
-                p_allow_repeated_themes: allowRepeatedThemes
+                p_allow_repeated_themes: allowRepeatedThemes,
+                p_write_time_seconds: writeTimeSeconds
             }
         );
 
@@ -304,6 +310,8 @@ allowRepeatedThemesInput.addEventListener(
     "change",
     scheduleSettingsSave
 );
+
+writeTimeInput.addEventListener("change", scheduleSettingsSave);
 
 // =====================================
 // INICIAR PARTIDA

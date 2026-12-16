@@ -409,7 +409,8 @@ finishVotingButton.addEventListener("click", async () => {
 // TEMA Y FASE
 // =====================================
 
-function actualizarTema(tema) {
+
+function actualizarTema(tema, data) {
     themeReel.innerHTML = "";
 
     const temasAnimacion = [
@@ -447,19 +448,58 @@ function actualizarTema(tema) {
         themeReel.appendChild(item);
     });
 
+    const roundCreatedAt = Date.parse(data.round_created_at);
+    const serverNow = Date.parse(data.server_now);
+    const writeTimeSeconds = Number(data.write_time_seconds);
+
+    if (
+        !Number.isFinite(roundCreatedAt) ||
+        !Number.isFinite(serverNow) ||
+        !Number.isFinite(writeTimeSeconds)
+    ) {
+        console.error("No se recibieron correctamente los datos del temporizador.");
+        return;
+    }
+
+    // Calcular fechas límite usando la hora del servidor.
+    const deadlineLocal = Date.now() +
+        (roundCreatedAt + (7 + writeTimeSeconds) * 1000 - serverNow);
+
+    const rouletteEndLocal = Date.now() +
+        (roundCreatedAt + 7000 - serverNow);
+
+    const animationDuration = Math.max(
+        0,
+        rouletteEndLocal - Date.now()
+    );
+
     themeReel.style.transition = "none";
     themeReel.style.transform = "translateY(0)";
 
     requestAnimationFrame(() => {
-        themeReel.style.transition = "transform 7s cubic-bezier(0.15, 0.8, 0.25, 1)";
+
+        // Si los 7 segundos de ruleta ya han pasado,
+        // mostrar directamente el tema definitivo.
+        if (animationDuration <= 0) {
+            themeReel.style.transform =
+                `translateY(-${(temasAnimacion.length - 1) * 90}px)`;
+
+            iniciarTemporizador(deadlineLocal, writeTimeSeconds);
+            return;
+        }
+
+        themeReel.style.transition =
+            `transform ${animationDuration}ms cubic-bezier(0.15, 0.8, 0.25, 1)`;
 
         themeReel.addEventListener("transitionend", () => {
-            iniciarTemporizador();
+            iniciarTemporizador(deadlineLocal, writeTimeSeconds);
         }, { once: true });
 
-        themeReel.style.transform = `translateY(-${(temasAnimacion.length - 1) * 90}px)`;
+        themeReel.style.transform =
+            `translateY(-${(temasAnimacion.length - 1) * 90}px)`;
     });
 }
+
 
 // =====================================
 // ACTUALIZAR MI ESTADO
@@ -516,43 +556,50 @@ function actualizarMiEstado(data) {
         : "";
 }
 
-function iniciarTemporizador() {
+
+function iniciarTemporizador(fechaLimite, duracionTotal) {
     clearInterval(intervaloTemporizador);
 
-    finTemporizador = Date.now() + 20000;
+    finTemporizador = fechaLimite;
 
-        function actualizarTemporizador() {
-            const restante = Math.max(
-                0,
-                Math.ceil((finTemporizador - Date.now()) / 1000)
-            );
+    function actualizarTemporizador() {
+        const restanteMs = Math.max(
+            0,
+            finTemporizador - Date.now()
+        );
 
-            const porcentaje = (restante / 20) * 100;
+        const restante = Math.ceil(restanteMs / 1000);
 
-            let color;
+        const porcentaje = Math.min(
+            100,
+            (restanteMs / (duracionTotal * 1000)) * 100
+        );
 
-            if (restante > 10) {
-                color = "#2ecc71";
-            } else if (restante > 5) {
-                color = "#f39c12";
-            } else {
-                color = "#e74c3c";
-            }
+        let color;
 
-            wordTimer.textContent = restante;
-
-            const timerBar = document.getElementById("timer-bar");
-
-            timerBar.style.width = `${porcentaje}%`;
-            timerBar.style.backgroundColor = color;
-
-            wordTimer.style.color = color;
-
-            if (restante <= 0) {
-                clearInterval(intervaloTemporizador);
-                intervaloTemporizador = null;
-            }
+        if (restante > duracionTotal / 2) {
+            color = "#2ecc71";
+        } else if (restante > duracionTotal / 4) {
+            color = "#f39c12";
+        } else {
+            color = "#e74c3c";
         }
+
+        wordTimer.textContent = restante;
+
+        const timerBar = document.getElementById("timer-bar");
+
+        timerBar.style.width = `${porcentaje}%`;
+        timerBar.style.backgroundColor = color;
+
+        wordTimer.style.color = color;
+
+        if (restanteMs <= 0) {
+            clearInterval(intervaloTemporizador);
+            intervaloTemporizador = null;
+        }
+    }
+
     actualizarTemporizador();
 
     intervaloTemporizador = setInterval(
@@ -560,6 +607,7 @@ function iniciarTemporizador() {
         250
     );
 }
+
 
 // =====================================
 // CONSULTAR ESTADO
@@ -613,7 +661,8 @@ if (!data) return;
         actualizarJugadores(data.players);
         if (ultimaRondaConTema !== data.round_id) {
             ultimaRondaConTema = data.round_id;
-            actualizarTema(data.theme || "Sin tema");
+
+            actualizarTema(data.theme || "Sin tema", data);
         }
         actualizarMiEstado(data);
         actualizarPalabras(data);
