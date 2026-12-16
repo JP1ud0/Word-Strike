@@ -378,3 +378,7 @@
     overflow-wrap: anywhere;
     line-height: 1.2;
 }
+
+#reroll-message {
+    margin-top: 12px;
+}

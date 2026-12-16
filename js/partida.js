@@ -495,6 +495,12 @@ function actualizarTema(tema, data) {
     rerollButton.disabled = true;
     rerollMessage.textContent = "Esperando a que termine la ruleta...";
 
+    wordTimer.textContent = writeTimeSeconds;
+    wordTimer.style.color = "#2ecc71";
+
+    document.getElementById("timer-bar").style.width = "100%";
+    timerBar.style.backgroundColor = "#2ecc71";
+
     const temasAnimacion = [
         "🐶 Animales",
         "🌍 Países",
