@@ -415,3 +415,12 @@
     opacity: 1;
     transform: scale(1.15);
 }
+
+.game-logo {
+    display: block;
+    max-width: 100%;
+    width: 400px;
+    height: auto;
+    margin: 0 auto 25px;
+    object-fit: contain;
+}
