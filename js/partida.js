@@ -57,6 +57,7 @@ let miVotacionTerminada = false;
 let enviandoVoto = false;
 
 let ultimaRonda = null;
+let faseAnterior = null;
 
 let intervaloTemporizador = null;
 let finTemporizador = null;
@@ -672,9 +673,22 @@ if (!data) return;
 
             actualizarTema(data.theme || "Sin tema", data);
         }
+        
         actualizarMiEstado(data);
         actualizarPalabras(data);
         actualizarVotacion(data);
+
+        // Bajar automáticamente cuando comienza la votación.
+        if (faseAnterior === "writing" && data.phase === "voting") {
+            setTimeout(() => {
+                votingSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }, 200);
+        }
+
+        faseAnterior = data.phase;
 
     } catch (error) {
         console.error("Error inesperado:", error);

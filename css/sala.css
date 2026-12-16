@@ -189,3 +189,11 @@ h2 {
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+#game-settings > p {
+    margin-top: 15px;
+}
+
+#room-status {
+    margin-bottom: 15px;
+}
