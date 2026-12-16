@@ -30,7 +30,7 @@ input {
 }
 
 input:focus {
-    border-color: #8b75ff;
+    border-color: #FE9902;
 }
 
 .separator {
@@ -56,4 +56,18 @@ input:focus {
     height: auto;
     margin: 0 auto 25px;
     object-fit: contain;
+}
+
+* {
+    font-family: 'Nunito', sans-serif;
+}
+
+#player-name:focus {
+    outline: none;
+    border-color: #FE9902;
+}
+
+#room-code-input:focus {
+    outline: none;
+    border-color: #9CDDF5
 }

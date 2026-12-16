@@ -20,7 +20,7 @@ h2 {
     font-weight: bold;
     letter-spacing: 8px;
     margin: 25px 0;
-    color: #a997ff;
+    color: #9CDDF5;
 }
 
 
@@ -85,7 +85,7 @@ h2 {
 #game-settings {
     margin-top: 25px;
     padding: 20px;
-    background: #1c1c2b;
+    background: #283f41;
     border: 1px solid #35354a;
     border-radius: 12px;
 }
@@ -115,9 +115,9 @@ h2 {
 #max-repetitions {
     width: 75px;
     padding: 8px;
-    background: #29293b;
+    background: #162c2e;
     color: white;
-    border: 1px solid #494963;
+    border: 1px solid #ffffff;
     border-radius: 6px;
     text-align: center;
 }
@@ -125,7 +125,7 @@ h2 {
 #allow-repeated-themes {
     width: 18px;
     height: 18px;
-    accent-color: #8b75ff;
+    accent-color: #162c2e;
     cursor: pointer;
 }
 
@@ -173,9 +173,9 @@ h2 {
 #write-time {
     min-width: 130px;
     padding: 8px 10px;
-    background: #29293b;
+    background: #162c2e;
     color: white;
-    border: 1px solid #494963;
+    border: 1px solid #ffffff;
     border-radius: 6px;
     cursor: pointer;
 }
@@ -205,4 +205,8 @@ h2 {
     height: auto;
     margin: 0 auto 25px;
     object-fit: contain;
+}
+
+* {
+    font-family: 'Nunito', sans-serif;
 }

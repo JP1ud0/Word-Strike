@@ -34,8 +34,9 @@ header p {
 button {
     width: 100%;
     padding: 14px;
-    background: #7965e8;
-    color: white;
+    background: #FE9902;
+    font-weight: bold;
+    color: black;
     border: none;
     border-radius: 6px;
     font-size: 1rem;
@@ -44,7 +45,7 @@ button {
 }
 
 button:hover {
-    background: #6853d5;
+    background: #b46c01;
 }
 
 button:disabled {
@@ -53,12 +54,12 @@ button:disabled {
 }
 
 .secondary-btn {
-    background: #333333;
+    background: #9CDDF5;
     margin-top: 15px;
 }
 
 .secondary-btn:hover {
-    background: #444444;
+    background: #5f98ad;
 }
 
 .error {

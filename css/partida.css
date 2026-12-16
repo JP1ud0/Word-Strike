@@ -84,6 +84,11 @@
 
 /* PALABRA */
 
+#ready-btn {
+    background-color: #9CDDF5;
+}
+
+
 #word-section {
     margin-top: 30px;
     padding-top: 25px;
@@ -107,8 +112,9 @@
 }
 
 #word-input:focus {
-    border-color: #8b75ff;
+    border-color: #9CDDF5;
 }
+
 
 #ready-section {
     margin-top: 15px;
@@ -184,8 +190,9 @@
 }
 
 .score-player strong {
-    font-size: 1.5rem;
-    color: #a995ff;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #9CDDF5;
 }
 
 /* ESTADOS DE LOS JUGADORES */
@@ -289,9 +296,10 @@
 
 #finish-voting-btn {
     padding: 12px 20px;
-    background: #7057d9;
-    color: white;
+    background: #FE9902;
+    color: black;
     border: none;
+    font-weight: bold;
     border-radius: 6px;
     cursor: pointer;
     font-size: 1rem;
@@ -423,4 +431,8 @@
     height: auto;
     margin: 0 auto 25px;
     object-fit: contain;
+}
+
+* {
+    font-family: 'Nunito', sans-serif;
 }

@@ -638,6 +638,7 @@ function actualizarMiEstado(data) {
         wordInput.disabled = true;
         readyButton.disabled = true;
         readyButton.textContent = "Ronda cerrada";
+        readyButton.classList.add("ready-closed");
         return;
     }
 
@@ -674,6 +675,7 @@ function actualizarMiEstado(data) {
     wordInput.disabled = miPalabraLista;
     readyButton.disabled = false;
     readyButton.textContent = miPalabraLista ? "Editar palabra" : "Listo";
+    readyButton.classList.toggle("ready-closed", miPalabraLista);
 
     wordMessage.textContent = miPalabraLista
         ? "Tu palabra está confirmada."
