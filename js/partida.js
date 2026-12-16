@@ -213,6 +213,21 @@ function actualizarPalabras(data) {
         const content = document.createElement("p");
         content.textContent = word.content;
 
+        const searchButton = document.createElement("button");
+        searchButton.textContent = "🔍";
+        searchButton.className = "word-search-btn";
+        searchButton.title = "Buscar palabra en Google";
+
+        searchButton.addEventListener("click", () => {
+            const query = encodeURIComponent(word.content);
+
+            window.open(
+                `https://www.google.com/search?q=${query}`,
+                "_blank",
+                "noopener,noreferrer"
+            );
+        });
+
         const xContainer = document.createElement("label");
         xContainer.className = "word-x";
 
@@ -234,7 +249,14 @@ function actualizarPalabras(data) {
         xContainer.appendChild(xText);
 
         card.appendChild(playerName);
-        card.appendChild(content);
+
+        const wordContainer = document.createElement("div");
+        wordContainer.className = "word-content-container";
+
+        wordContainer.appendChild(content);
+        wordContainer.appendChild(searchButton);
+
+        card.appendChild(wordContainer);
         card.appendChild(xContainer);
 
         wordsList.appendChild(card);

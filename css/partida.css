@@ -382,3 +382,27 @@
 #reroll-message {
     margin-top: 15px;
 }
+
+.word-content-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.word-content-container p {
+    margin: 0;
+}
+
+.word-search-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    opacity: 0.7;
+}
+
+.word-search-btn:hover {
+    opacity: 1;
+    transform: scale(1.15);
+}
