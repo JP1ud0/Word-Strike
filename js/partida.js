@@ -488,7 +488,8 @@ finishVotingButton.addEventListener("click", async () => {
 
 
 function actualizarTema(tema, data) {
-
+    
+    const timerBar = document.getElementById("timer-bar");
     themeReel.innerHTML = "";
 
     ruletaTerminada = false;
@@ -498,7 +499,7 @@ function actualizarTema(tema, data) {
     wordTimer.textContent = data.write_time_seconds;
     wordTimer.style.color = "#2ecc71";
 
-    document.getElementById("timer-bar").style.width = "100%";
+    timerBar.style.width = "100%";
     timerBar.style.backgroundColor = "#2ecc71";
 
     const temasAnimacion = [
@@ -553,7 +554,6 @@ function actualizarTema(tema, data) {
     wordTimer.textContent = writeTimeSeconds;
     wordTimer.style.color = "#2ecc71";
 
-    const timerBar = document.getElementById("timer-bar");
     timerBar.style.width = "100%";
     timerBar.style.backgroundColor = "#2ecc71";
 
