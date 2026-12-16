@@ -530,7 +530,7 @@ function actualizarTema(tema, data) {
         "👨‍🔧 Profesiones",
         "🏙️ Ciudades",
 
-        `🎯 ${tema}`
+        `${tema}`
     ];
 
     temasAnimacion.forEach(nombre => {
