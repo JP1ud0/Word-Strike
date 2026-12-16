@@ -41,6 +41,8 @@ const votingMessage = document.getElementById("voting-message");
 
 const themeReel = document.getElementById("theme-reel");
 
+const rerollButton = document.getElementById("reroll-theme-btn");
+const rerollMessage = document.getElementById("reroll-message");
 
 // =====================================
 // ESTADO LOCAL
@@ -63,6 +65,11 @@ let intervaloTemporizador = null;
 let finTemporizador = null;
 
 let ultimaRondaConTema = null;
+let ultimoTemaMostrado = null;
+let ruletaTerminada = false;
+
+let enviandoVotoTema = false;
+let ultimaRondaConVotoTema = null;
 
 // =====================================
 // GUARDADO AUTOMÁTICO DE PALABRA
@@ -262,9 +269,40 @@ function actualizarPalabras(data) {
 }
 
 
+
+
 // =====================================
 // VOTACIÓN ENTRE JUGADORES
 // =====================================
+
+function actualizarVotacionTema(data) {
+    const section = document.getElementById("reroll-section");
+
+    if (data.phase !== "writing") {
+        section.classList.add("hidden");
+        return;
+    }
+
+    const yo = data.players.find(player => player.id === playerId);
+
+    if (!yo || !yo.active_in_round) {
+        section.classList.add("hidden");
+        return;
+    }
+
+    section.classList.remove("hidden");
+
+    const votos = Number(data.reroll_votes || 0);
+    const necesarios = Number(data.reroll_required_votes || 0);
+    const yaHeVotado = data.has_voted_reroll;
+
+    rerollButton.disabled = yaHeVotado || enviandoVotoTema || !ruletaTerminada;
+
+    rerollMessage.textContent = yaHeVotado
+        ? `Has votado. Esperando a los demás jugadores (${votos}/${necesarios}).`
+        : `Han votado ${votos} de ${necesarios} jugadores.`;
+
+}
 
 function actualizarVotacion(data) {
     if (data.phase !== "voting") {
@@ -369,6 +407,44 @@ function actualizarVotacion(data) {
 // TERMINAR VOTACIÓN
 // =====================================
 
+
+rerollButton.addEventListener("click", async () => {
+    if (enviandoVotoTema || rerollButton.disabled) return;
+
+    enviandoVotoTema = true;
+    rerollButton.disabled = true;
+    rerollMessage.textContent = "Registrando tu voto...";
+
+    try {
+        const { data, error } = await supabase.rpc(
+            "vote_theme_reroll",
+            {
+                p_room_id: roomId,
+                p_player_id: playerId,
+                p_token: playerToken
+            }
+        );
+
+        if (error) throw error;
+
+        console.log("Voto para cambiar tema:", data);
+
+        await actualizarEstado();
+
+    } catch (error) {
+        console.error("Error al votar el cambio de tema:", error);
+        rerollMessage.textContent =
+            error.message || "No se pudo registrar tu voto.";
+
+        await actualizarEstado();
+
+    } finally {
+        enviandoVotoTema = false;
+        await actualizarEstado();
+    }
+});
+
+
 finishVotingButton.addEventListener("click", async () => {
     if (enviandoVoto || miVotacionTerminada) return;
 
@@ -412,7 +488,12 @@ finishVotingButton.addEventListener("click", async () => {
 
 
 function actualizarTema(tema, data) {
+
     themeReel.innerHTML = "";
+
+    ruletaTerminada = false;
+    rerollButton.disabled = true;
+    rerollMessage.textContent = "Esperando a que termine la ruleta...";
 
     const temasAnimacion = [
         "🐶 Animales",
@@ -490,8 +571,10 @@ function actualizarTema(tema, data) {
         // Si los 7 segundos de ruleta ya han pasado,
         // mostrar directamente el tema definitivo.
         if (animationDuration <= 0) {
-            themeReel.style.transform =
-                `translateY(-${(temasAnimacion.length - 1) * 90}px)`;
+            themeReel.style.transform = `translateY(-${(temasAnimacion.length - 1) * 90}px)`;
+
+            ruletaTerminada = true;
+            actualizarVotacionTema(data);
 
             iniciarTemporizador(deadlineLocal, writeTimeSeconds);
             return;
@@ -501,6 +584,7 @@ function actualizarTema(tema, data) {
             `transform ${animationDuration}ms cubic-bezier(0.15, 0.8, 0.25, 1)`;
 
         themeReel.addEventListener("transitionend", () => {
+            ruletaTerminada = true;
             iniciarTemporizador(deadlineLocal, writeTimeSeconds);
         }, { once: true });
 
@@ -668,15 +752,33 @@ if (!data) return;
 
         actualizarMarcador(data.players);
         actualizarJugadores(data.players);
-        if (ultimaRondaConTema !== data.round_id) {
+
+        const cambioTema =
+            ultimoTemaMostrado !== null &&
+            ultimoTemaMostrado !== data.theme;
+
+        if (cambioTema) {
+            miPalabraLista = false;
+            ultimaPalabraGuardada = "";
+            wordInput.value = "";
+            wordMessage.textContent = "";
+            clearTimeout(temporizadorGuardado);
+        }
+
+        if (
+            ultimaRondaConTema !== data.round_id ||
+            ultimoTemaMostrado !== data.theme
+        ) {
             ultimaRondaConTema = data.round_id;
+            ultimoTemaMostrado = data.theme;
 
             actualizarTema(data.theme || "Sin tema", data);
         }
-        
+
         actualizarMiEstado(data);
         actualizarPalabras(data);
         actualizarVotacion(data);
+        actualizarVotacionTema(data);
 
         // Bajar automáticamente cuando comienza la votación.
         if (faseAnterior === "writing" && data.phase === "voting") {
