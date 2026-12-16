@@ -168,3 +168,24 @@ h2 {
         transform: translateY(0);
     }
 }
+
+
+#write-time {
+    min-width: 130px;
+    padding: 8px 10px;
+    background: #29293b;
+    color: white;
+    border: 1px solid #494963;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#write-time:focus {
+    outline: none;
+    border-color: #8b75ff;
+}
+
+#write-time:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

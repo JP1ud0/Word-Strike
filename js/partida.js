@@ -461,6 +461,14 @@ function actualizarTema(tema, data) {
         return;
     }
 
+    // Mostrar el tiempo seleccionado mientras gira la ruleta.
+    wordTimer.textContent = writeTimeSeconds;
+    wordTimer.style.color = "#2ecc71";
+
+    const timerBar = document.getElementById("timer-bar");
+    timerBar.style.width = "100%";
+    timerBar.style.backgroundColor = "#2ecc71";
+
     // Calcular fechas límite usando la hora del servidor.
     const deadlineLocal = Date.now() +
         (roundCreatedAt + (7 + writeTimeSeconds) * 1000 - serverNow);
