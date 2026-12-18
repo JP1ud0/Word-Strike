@@ -1,5 +1,6 @@
 
 import { supabase } from "./supabase.js";
+import { encontrarRepetidas } from "./palabras.js";
 
 // =====================================
 // SESIÓN
@@ -33,6 +34,7 @@ const wordTimer = document.getElementById("word-timer");
 
 const revealedWords = document.getElementById("revealed-words");
 const wordsList = document.getElementById("words-list");
+const repeatNotice = document.getElementById("repeat-notice");
 
 const votingSection = document.getElementById("voting-section");
 const votingList = document.getElementById("voting-list");
@@ -70,6 +72,10 @@ let ruletaTerminada = false;
 
 let enviandoVotoTema = false;
 let ultimaRondaConVotoTema = null;
+
+let rondaAutoXProcesada = null;
+let autoXEnCurso = false;
+let intentosAutoX = 0;
 
 // =====================================
 // GUARDADO AUTOMÁTICO DE PALABRA
@@ -152,6 +158,21 @@ function actualizarMarcador(players) {
     });
 }
 
+// Guardamos el marcador en sessionStorage para mostrarlo en la pantalla final con un ranking de jugadores. Se guarda un array de objetos { id, name, repetitions }.
+function guardarMarcador(players) {
+    try {
+        const marcador = players.map(player => ({
+            id: player.id,
+            name: player.name,
+            repetitions: Number(player.repetitions) || 0
+        }));
+
+        sessionStorage.setItem("last_scores", JSON.stringify(marcador));
+    } catch (error) {
+        console.warn("No se pudo guardar el marcador:", error);
+    }
+}
+
 // =====================================
 // JUGADORES
 // =====================================
@@ -191,6 +212,61 @@ function actualizarJugadores(players) {
 }
 
 // =====================================
+// X AUTOMÁTICA PARA PALABRAS REPETIDAS ENTRE JUGADORES
+// =====================================
+
+// Si mi palabra es igual a la de otro jugador (tildes, mayúsculas,
+// plurales...), me marco la X yo mismo. Solo ocurre una vez por ronda:
+// si se desmarca después, se respeta.
+async function marcarXAutomatica(data, repetidas) {
+    if (data.phase !== "voting") return;
+    if (rondaAutoXProcesada === data.round_id || autoXEnCurso) return;
+
+    const yo = data.players.find(player => player.id === playerId);
+    const miPalabra = data.words.find(word => word.player_id === playerId);
+
+    if (!yo || !yo.active_in_round || !miPalabra) return;
+    if (!repetidas.has(playerId)) return;
+
+    if (miPalabra.final_x || miPalabra.automatic_x || yo.ready_to_vote) {
+        rondaAutoXProcesada = data.round_id;
+        return;
+    }
+
+    autoXEnCurso = true;
+
+    try {
+        const { error } = await supabase.rpc("set_manual_x", {
+            p_room_id: roomId,
+            p_player_id: playerId,
+            p_token: playerToken,
+            p_enabled: true
+        });
+
+        if (error) throw error;
+
+        rondaAutoXProcesada = data.round_id;
+        intentosAutoX = 0;
+
+        actualizarEstado();
+
+    } catch (error) {
+        console.error("Error al marcar la X automática:", error);
+
+        intentosAutoX++;
+
+        // Tras 3 intentos fallidos se deja de insistir en esta ronda.
+        if (intentosAutoX >= 3) {
+            rondaAutoXProcesada = data.round_id;
+            intentosAutoX = 0;
+        }
+
+    } finally {
+        autoXEnCurso = false;
+    }
+}
+
+// =====================================
 // PALABRAS Y PRIMERA X
 // =====================================
 
@@ -203,9 +279,23 @@ function actualizarPalabras(data) {
     revealedWords.classList.remove("hidden");
     wordsList.innerHTML = "";
 
+    // Palabras repetidas: mismas letras salvo tildes, mayúsculas o plural.
+    const repetidas = encontrarRepetidas(data.words);
+
+    repeatNotice.classList.toggle("hidden", repetidas.size === 0);
+    repeatNotice.textContent = data.phase === "voting"
+        ? "Hay palabras repetidas (tildes, mayúsculas o plurales). Si es un error, desmarcarla."
+        : "Hay palabras repetidas (tildes, mayúsculas o plurales).";
+
+    marcarXAutomatica(data, repetidas);
+
     data.words.forEach(word => {
         const card = document.createElement("div");
         card.className = "word-card";
+
+        if (repetidas.has(word.player_id)) {
+            card.classList.add("word-card-repeated");
+        }
 
         const playerName = document.createElement("strong");
         playerName.textContent = word.name;
@@ -249,6 +339,13 @@ function actualizarPalabras(data) {
         xContainer.appendChild(xText);
 
         card.appendChild(playerName);
+
+        if (repetidas.has(word.player_id)) {
+            const badge = document.createElement("span");
+            badge.className = "word-repeated-badge";
+            badge.textContent = "Repetida";
+            card.appendChild(badge);
+        }
 
         const wordContainer = document.createElement("div");
         wordContainer.className = "word-content-container";
@@ -762,6 +859,8 @@ async function actualizarEstado() {
         }
 
 if (!data) return;
+
+        guardarMarcador(data.players);
 
         // Comprobar si la partida ha terminado
         const { data: roomData, error: roomError } = await supabase.rpc(

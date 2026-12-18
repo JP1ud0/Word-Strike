@@ -1,4 +1,3 @@
-
 import { supabase } from "./supabase.js";
 
 // =====================================
@@ -24,6 +23,8 @@ const settingsMessage = document.getElementById("settings-message");
 const writeTimeInput = document.getElementById("write-time");
 
 const gameResult = document.getElementById("game-result");
+const finalRanking = document.getElementById("final-ranking");
+const rankingList = document.getElementById("ranking-list");
 
 // =====================================
 // DATOS DE LA SESIÓN
@@ -44,6 +45,9 @@ let isSavingSettings = false;
 let settingsSaveTimeout = null;
 
 let confettiShown = false;
+
+let marcadorFinal = null;
+let marcadorIntentado = false;
 
 // =====================================
 // COMPROBAR SESIÓN
@@ -139,6 +143,171 @@ function updateSettings(data) {
 }
 
 // =====================================
+// RANKING FINAL
+// =====================================
+
+function esNumero(valor) {
+    return valor !== null &&
+        valor !== undefined &&
+        valor !== "" &&
+        Number.isFinite(Number(valor));
+}
+
+function normalizarMarcador(players) {
+    return players.map(player => ({
+        id: player.id,
+        name: player.name,
+        repetitions: Number(player.repetitions)
+    }));
+}
+
+// Último marcador que guardó la pantalla de partida.
+function leerMarcadorGuardado() {
+    try {
+        const guardado = JSON.parse(sessionStorage.getItem("last_scores"));
+
+        if (
+            Array.isArray(guardado) &&
+            guardado.every(jugador => esNumero(jugador.repetitions))
+        ) {
+            return normalizarMarcador(guardado);
+        }
+    } catch (error) {
+        console.warn("No se pudo leer el marcador guardado:", error);
+    }
+
+    return null;
+}
+
+// Intenta obtener el marcador definitivo una sola vez. Si el servidor
+// ya no devuelve la partida, se usa el último marcador guardado.
+async function cargarMarcadorFinal() {
+    if (marcadorIntentado) return;
+    marcadorIntentado = true;
+
+    try {
+        const { data, error } = await supabase.rpc(
+            "get_game_state",
+            {
+                p_room_id: roomId,
+                p_player_id: playerId,
+                p_token: playerToken
+            }
+        );
+
+        if (error || !data || !Array.isArray(data.players)) return;
+
+        if (!data.players.every(player => esNumero(player.repetitions))) {
+            return;
+        }
+
+        marcadorFinal = normalizarMarcador(data.players);
+
+    } catch (error) {
+        console.warn("No se pudo obtener el marcador final:", error);
+    }
+}
+
+function construirRanking(data) {
+    let origen;
+
+    if (data.players.length > 0 &&
+        data.players.every(player => esNumero(player.repetitions))) {
+        origen = normalizarMarcador(data.players);
+    } else if (marcadorFinal) {
+        origen = marcadorFinal;
+    } else {
+        origen = leerMarcadorGuardado();
+    }
+
+    if (!origen || origen.length === 0) return null;
+
+    const ganadorId = data.is_draw ? null : data.winner_player_id;
+
+    const lista = origen.map(jugador => {
+        const enSala = data.players.find(player => player.id === jugador.id);
+
+        return {
+            ...jugador,
+            name: enSala?.name ?? jugador.name
+        };
+    });
+
+    // El ganador va primero; el resto, de menos a más strikes.
+    lista.sort((a, b) =>
+        Number(b.id === ganadorId) - Number(a.id === ganadorId) ||
+        a.repetitions - b.repetitions
+    );
+
+    lista.forEach((jugador, indice) => {
+        const anterior = lista[indice - 1];
+
+        const empata = anterior &&
+            anterior.id !== ganadorId &&
+            jugador.repetitions === anterior.repetitions;
+
+        jugador.posicion = empata ? anterior.posicion : indice + 1;
+    });
+
+    return lista;
+}
+
+function mostrarRanking(data) {
+    cargarMarcadorFinal();
+
+    const ranking = construirRanking(data);
+
+    if (!ranking) {
+        finalRanking.classList.add("hidden");
+        return;
+    }
+
+    const maxRepeticiones = Number(data.max_repetitions);
+    const hayMaximo = Number.isFinite(maxRepeticiones) && maxRepeticiones > 0;
+    const medallas = { 1: "🥶", 2: "🥈", 3: "🥉" };
+
+    rankingList.innerHTML = "";
+
+    ranking.forEach(jugador => {
+        const fila = document.createElement("div");
+        fila.className = "ranking-row";
+
+        if (!data.is_draw && jugador.id === data.winner_player_id) {
+            fila.classList.add("ranking-ganador");
+        }
+
+        const posicion = document.createElement("span");
+        posicion.className = "ranking-posicion";
+        posicion.textContent = medallas[jugador.posicion] ?? `${jugador.posicion}º`;
+
+        const nombre = document.createElement("span");
+        nombre.className = "ranking-nombre";
+        nombre.textContent = jugador.name;
+
+        if (jugador.id === playerId) {
+            const yo = document.createElement("span");
+            yo.className = "ranking-yo";
+            yo.textContent = " (tú)";
+            nombre.appendChild(yo);
+        }
+
+        const strikes = document.createElement("span");
+        strikes.className = "ranking-strikes";
+        strikes.textContent = hayMaximo
+            ? `${jugador.repetitions} / ${maxRepeticiones} strikes`
+            : `${jugador.repetitions} strikes`;
+
+        fila.appendChild(posicion);
+        fila.appendChild(nombre);
+        fila.appendChild(strikes);
+
+        rankingList.appendChild(fila);
+    });
+
+    finalRanking.classList.remove("hidden");
+}
+
+// =====================================
 // ACTUALIZAR ESTADO DE LA SALA
 // =====================================
 
@@ -198,6 +367,7 @@ async function refreshRoom() {
         }
 
         roomStatus.textContent = "Partida finalizada.";
+        mostrarRanking(data);
         return;
     }
 
